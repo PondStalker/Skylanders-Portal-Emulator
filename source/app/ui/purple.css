@@ -1,0 +1,2 @@
+:root{--bg:#090219;--card:#150733;--line:#3d2479;--text:#f3eeff;--soft:#ae9edf;--hover:#241055;--duck:#ffc94a;--duck2:#f0a91c;--on:#2c1c00;--on2:#6b4b00;--bill:#7df0ff;--shadow:0 2px 10px #0006;color-scheme:dark}
+button.main,nav button.sel,.go.here,#link .go,.tag.p{color:var(--on)}nav button.sel b{color:var(--on2)}

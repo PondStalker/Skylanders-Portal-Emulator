@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Skylanders Portal</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/link.css">
+<style nonce="__NONCE__">
+:root{
+  --bg:#1c1a14; --card:#29261eee; --line:#453f2c; --text:#f6eed6; --soft:#b0a47f; --hover:#38331f; --duck:#ffd21f; --duck2:#ffc400;
+  --on:#2b2204; --bill:#ff9a45; --ok:#7bd695; --okbg:#1f3a28; --warn:#ffc267; --warnbg:#443213; --err:#ff9484; --errbg:#4a211b;
+  --shadow:0 2px 10px #0006;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-weight:600;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:var(--hover);border-color:var(--duck2)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--duck);border-color:var(--duck2);color:#3a2b00}
+button.main:hover:not(:disabled){background:var(--duck2)}
+:focus-visible{outline:2px solid var(--bill);outline-offset:1px}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px 8px}
+h1{font-size:21px;margin:0;letter-spacing:-.2px}
+.pill{display:flex;align-items:center;gap:7px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+.pill i{width:9px;height:9px;border-radius:50%;background:#bbb}
+.pill.ok i{background:#37b35c}.pill.off i{background:#e0513f}
+.grow{flex:1}
+main{flex:1;min-height:0;display:grid;grid-template-columns:212px minmax(300px,1fr) 336px;gap:14px;padding:6px 18px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+/* groups */
+nav{padding:8px;overflow:auto}
+nav button{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:7px 10px;font-weight:500;border-radius:9px}
+nav button b{font-weight:500;color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
+nav button.sel{background:var(--duck);color:#3a2b00;font-weight:700}nav button.sel b{color:#6d5300}
+nav hr{border:0;border-top:1px solid var(--line);margin:7px 6px}
+/* list */
+#mid{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#tools{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+#q{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+select{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:var(--bg);min-width:0}
+select option{color:#222;background:#fff}
+#list{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px;align-content:start}
+.row{border:1px solid transparent;border-radius:11px;padding:7px 10px;cursor:pointer;min-width:0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 50px}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--hover);border-color:var(--duck2);box-shadow:inset 4px 0 0 var(--duck)}
+.row .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:10px}.row .w{flex:1;min-width:0}.row .t{display:flex;gap:4px;align-self:flex-start;flex:none}
+#list:has(.lg){grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.lg{display:flex;gap:10px;font-size:12px;color:var(--soft);white-space:nowrap;flex:none}.row .lg span{min-width:48px}.row .lg span+span{min-width:68px}.lg b{color:var(--text);font-weight:600;margin-left:1px;font-variant-numeric:tabular-nums}
+/* custom characters have long names: two lines, and the two labels on top of each other */
+.row.cu .n{white-space:normal;line-height:1.3;overflow-wrap:anywhere}.row.cu .t{flex-direction:column;align-items:flex-end}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--okbg);color:var(--ok)}
+.tag.p{background:var(--duck);color:#3a2b00}.tag.h{background:var(--warnbg);color:var(--warn)}
+.off{grid-column:1/-1;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:50px 20px}
+/* right side */
+#side{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;margin:-4px;padding:4px}
+#side .card{padding:9px 14px 11px;flex:none}
+.cap{font-size:12px;font-weight:700;color:var(--soft);display:flex;justify-content:space-between;align-items:center;min-height:22px}
+.big{font-size:17px;font-weight:700;margin:1px 0;overflow-wrap:anywhere;line-height:1.25}
+.big small{font-size:12px;font-weight:600;color:var(--soft);display:inline-block;width:54px}
+.note{font-size:12.5px;color:var(--soft);min-height:18px}.note.ok{color:var(--ok)}.note.warn{color:var(--warn)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.btns .w{grid-column:1/-1}
+.x{border:0;background:none;padding:2px 8px;font-size:12.5px;color:var(--soft)}
+#chestpick{width:100%;margin-top:6px}
+#chest .btns{grid-template-columns:1fr 1fr 1.25fr}#chest .btns button{padding-inline:6px}
+.split{display:flex;align-items:center;gap:10px}.split>div:first-child{flex:1;min-width:0}.split .acts{display:flex;flex-direction:column;gap:5px}.split button{padding:5px 11px}
+footer{display:flex;align-items:center;gap:10px;margin:0 18px 12px;padding:8px 14px;min-height:40px;border-radius:12px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);max-width:min(680px,90vw);padding:10px 16px;border-radius:12px;font-weight:600;background:var(--okbg);color:var(--ok);box-shadow:0 6px 24px #0006;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#toast.on{opacity:1}#toast.warn{background:var(--warnbg);color:var(--warn)}#toast.err{background:var(--errbg);color:var(--err)}
+#spin{width:11px;height:11px;border-radius:50%;background:var(--duck)}.busy #spin{animation:blink .4s infinite alternate ease-in-out}
+@keyframes blink{to{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.busy #spin{animation:none;opacity:.5}}
+/* pop-up */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--text);padding:20px 22px;width:min(520px,92vw);box-shadow:0 12px 50px #0005}
+dialog::backdrop{background:#2b220466}
+dialog h2{margin:0 0 8px;font-size:19px;display:flex;align-items:center;gap:10px}
+dialog ol,dialog ul{padding-left:20px;margin:8px 0}dialog li{margin:5px 0}
+.fig{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;background:var(--card)}
+.fig div{flex:1;min-width:0}.fig span{display:block;font-size:12.5px;color:var(--soft)}
+.fig .bad{color:var(--warn);font-weight:600}#figbox{margin-top:14px}#figbox progress{width:100%;height:10px;margin-top:10px;accent-color:var(--duck)}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#gone{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;font-size:17px;z-index:9}
+@media (max-width:1010px){main{grid-template-columns:170px minmax(230px,1fr) 300px;gap:10px;padding-inline:12px}}
+</style>
+<link rel="stylesheet" href="/theme.css" id="theme">
+<link rel="stylesheet" href="/looks.css">
+</head>
+<body>
+<header>
+  <h1>Skylanders Portal</h1>
+  <span class="pill" id="conn"><i></i><span>Connecting...</span></span>
+  <button id="refresh">Refresh</button>
+  <span class="grow"></span>
+  <button id="copyfig" class="main">Copy my figure</button>
+  <button id="savefig" class="main">Save to figure</button>
+  <button id="backup">Back up saves</button>
+  <button id="look">Theme</button>
+  <button id="help" aria-label="Help" title="Help">?</button>
+</header>
+<main>
+  <nav class="card" id="groups" aria-label="Groups"></nav>
+  <section class="card" id="mid">
+    <div id="tools">
+      <input id="q" type="search" placeholder="Search a name" autocomplete="off" spellcheck="false" aria-label="Search a name">
+      <select id="game" aria-label="Game"></select>
+    </div>
+    <div id="list" role="listbox" aria-label="Characters"></div>
+  </section>
+  <section id="side">
+    <div class="card" id="picked"></div>
+    <div class="card" id="p1"></div>
+    <div class="card" id="p2"></div>
+    <div class="card" id="chest">
+      <div class="cap"><span>Chest</span><button class="x" id="chestnone">Take off</button></div>
+      <div class="big" id="chestname"></div><div class="note" id="chestnote"></div>
+      <select id="chestpick" aria-label="Jump to a chest"></select>
+      <div class="btns"><button id="prev">&lsaquo; Previous</button><button id="next">Next &rsaquo;</button><button class="main" id="sendchest">Send chest</button></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<footer class="card" id="foot"><i id="spin"></i><span id="msg">Portal is sleeping...</span></footer>
+<dialog id="dlg"></dialog>
+<div id="gone"><div><p><b>App closed</b><br>Open "Skylanders Portal" again</p></div></div>
+<script src="/link.js"></script>
+<script src="/theme.js"></script>
+<script nonce="__NONCE__">
+const B = /*BOOT*/null, C = B.catalog, $ = id => document.getElementById(id);
+let S = {saved:{}, on:{}, info:{}, names:{}, players:{}, own:[], real:[], real_on:[], fig:{state:"none"}, msg:{n:-1,text:"",kind:"ok"}, online:null, busy:false};
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+let group = store("group"), game = "", sel = null, chest = C.chest, dlgReal = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const api = (name, a = {}) => fetch("/api/" + name, {method:"POST", body:JSON.stringify({...a, token:B.token})}).catch(() => {});
+Link.start(api); Theme.start(api, () => es.close(), 'Skylanders Portal');
+const btn = (text, fn, cls) => { const b = el("button", cls, text); b.onclick = fn; return b; };
+const nm = e => S.names[e.key] || e.name;             // a saved custom character goes by its own name
+const all = () => S.own.concat(C.list), item = k => all().find(e => e.key === k);
+
+/* ---------- groups ---------- */
+const TOP = [["saved", "My saves"], ["own", "My figures"], ["all", "All characters"]];
+if (!TOP.concat(C.groups).some(g => g[0] === group)) group = "sensei";      // first start, or a group that is gone
+const inGroup = (e, g) => g === "all" ? !e.own : g === "own" ? !!e.own : g === "saved" ? !!S.saved[e.key] : e.group === g && !e.own;
+function drawGroups() {
+  const n = $("groups"), list = all(); n.replaceChildren();
+  const add = ([k, t]) => { const b = btn("", () => { group = k; store("group", k); drawGroups(); drawList(true); }, k === group ? "sel" : "");
+    b.append(el("span", "", t), el("b", "", list.filter(e => inGroup(e, k)).length)); n.append(b); };
+  TOP.forEach(add); n.append(el("hr")); C.groups.forEach(add);
+}
+/* ---------- list ---------- */
+const lg = (k, v = S.info[k]) => { const d = el("div", "lg"); ["level", "gold"].forEach((t, i) => { const s = el("span", "", t + "|"); s.append(el("b", "", v[i])); d.append(s); }); return d; };
+let shownKey = "";
+function drawList(top) {
+  const q = $("q").value.trim().toLowerCase(), box = $("list");
+  // a search looks through everything, so nobody has to guess the group
+  const rows = all().filter(e => (q ? (nm(e) + "\n" + e.name).toLowerCase().includes(q) : inGroup(e, group)) && (!game || e.game === game));
+  const key = JSON.stringify([rows.map(e => e.key), sel, S.saved, S.on, S.info, S.names, S.online]);
+  if (key === shownKey) return; shownKey = key;
+  const pos = box.scrollTop; box.replaceChildren();
+  if (S.online === false && (group === "saved" || group === "own") && !q)
+    box.append(el("div", "off", rows.length ? "PS4 is off, this is how your saves looked last time" : "PS4 is off, your saves show up once its on"));
+  for (const e of rows) {
+    const own = S.names[e.key], r = el("div", "row" + (e.key === sel ? " sel" : "") + (own ? " cu" : "")), t = el("span", "t");
+    r.setAttribute("role", "option"); r.setAttribute("aria-selected", e.key === sel); r.tabIndex = 0; r.dataset.key = e.key; r.title = own ? `${own} (${e.name})` : e.name;
+    for (const p of S.on[e.key] || []) t.append(el("span", "tag p", "P" + p));
+    if (S.saved[e.key]) t.append(S.saved[e.key] === "half" ? el("span", "tag h", "Half saved") : el("span", "tag", "Saved"));
+    const w = el("div", "w"); w.append(el("div", "n", nm(e))); if (!own) w.append(el("div", "s", e.sub)); r.append(w); if (S.info[e.key]) r.append(lg(e.key)); r.append(t); box.append(r);
+  }
+  if (!rows.length && !box.childElementCount) {
+    const m = el("div", "empty");
+    m.append(el("p", "", C.empty ? "No figures yet. Throw your .dump or .bin files in the figures folder and reopen the app" : q ? "Nuh uh, aint a name bruh" : group === "saved" ? "No saves yet. Pick someone and hit Create save" :
+      group === "own" ? "No copies yet. Hit Copy my figure at the top" : "Nothing here")); if (C.empty) m.append(btn("Open figures folder", () => api("figures"), "main")); box.append(m);
+  }
+  box.scrollTop = top ? 0 : pos;
+}
+const pick = k => { sel = k; drawList(); drawSide(); };
+$("list").onclick = ev => { const r = ev.target.closest(".row"); if (r) pick(r.dataset.key); };
+$("list").ondblclick = ev => { const r = ev.target.closest(".row"); if (r) api("put", {player:1, key:r.dataset.key}); };
+$("list").onkeydown = ev => { const r = ev.target.closest(".row"); if (r && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pick(r.dataset.key); } };
+$("q").oninput = () => drawList(true);
+/* ---------- right side ---------- */
+function drawSide() {
+  const e = sel && item(sel), box = $("picked"); box.replaceChildren();
+  box.append(Object.assign(el("div", "cap"), {textContent:"Picked"}));
+  if (!e) box.append(el("div", "big", "Nobody yet"), el("div", "note", "Click someone in the list"));
+  else {
+    const s = S.saved[e.key], line = el("div", "split"), who = el("div"), acts = el("div", "acts");
+    who.append(el("div", "big", nm(e)), s === "yes" && S.info[e.key] ? lg(e.key) : el("div", "note" + (s === "yes" ? " ok" : ""), s === "yes" ? (e.own ? "Your own figure" : "Saves by itself") :
+      s === "half" ? "Only one half is saved" : "No save, starts over every time"));
+    if (s !== "yes") acts.append(btn("Create save", () => api("create", {key:e.key}), "main"));
+    if (s) acts.append(btn("Remove save", () => ask(`Remove the save for ${nm(e)}?`, "It just goes to the 'removed' folder on the PS4, nothing gets deleted", "Remove save", () => api("remove", {key:e.key}))));
+    line.append(who, acts); box.append(line);
+  }
+  for (const k of [1, 2]) {
+    // real figures count first: the first one is player 1 (the game goes by the order on the portal)
+    const c = $("p" + k), p = S.players[k], r = p ? null : S.real_on[k - 1], cap = el("div", "cap"), bar = el("div", "btns"); c.replaceChildren();
+    cap.append(el("span", "", "Player " + k));
+    if (p) cap.append(btn("None", () => api("none", {player:k}), "x"));
+    c.append(cap);
+    if (r) { c.append(el("div", "big", r.name)); if (r.info) c.append(lg(0, r.info)); c.append(el("div", "note ok", "Your real one, on the portal")); }
+    else if (!p) c.append(el("div", "big", "None"));
+    else if (p.name) c.append(el("div", "big", p.name));
+    else for (const h of ["top", "bottom"]) { const d = el("div", "big"); d.append(el("small", "", h === "top" ? "Top" : "Bottom"), p[h] || "Not picked yet"); c.append(d); }
+    if (p) c.append(el("div", "note " + (p.test ? "warn" : "ok"), p.note));
+    if (p && k === 1 && S.real_on.length) c.append(el("div", "note warn", `Your real ${S.real_on[0].name} is on there too, take one off`));
+    if (k === 2 && p && !S.players[1] && !S.real_on.length) c.append(el("div", "note warn", "Waiting for someone on Player 1"));
+    else if (k === 2 && (p || r)) c.append(el("div", "note", "Needs a 2nd controller in the game"));
+    if (e) bar.append(btn(`Put ${nm(e)} here`, () => api("put", {player:k, key:e.key}), "main w"));
+    if (e && e.swap) bar.append(btn("Top player " + k, () => api("put", {player:k, key:e.key, half:"top"})), btn("Bottom player " + k, () => api("put", {player:k, key:e.key, half:"bottom"})));
+    if (e) c.append(bar);
+  }
+  drawChest();
+}
+function drawChest() {
+  const on = S.chest_on, i = chest < 0 ? (on ?? 0) : chest;
+  $("chestname").textContent = C.chests[i] || "No chests found"; $("prev").disabled = $("next").disabled = $("sendchest").disabled = $("chestpick").disabled = !C.chests.length;
+  const sent = on === i; $("chestnote").textContent = !C.chests.length ? "Throw chest files in the figures folder" : `${i + 1} of ${C.chests.length}` + (sent ? ", on the portal" : on != null ? `, on the portal now: ${C.chests[on]}` : ", not sent");
+  $("chestnote").className = "note" + (sent ? " ok" : ""); $("chestpick").value = i; $("chestnone").style.visibility = on == null ? "hidden" : "";
+  $("sendchest").textContent = sent ? "Send again" : "Send chest";
+}
+const step = d => { const n = C.chests.length; chest = (((chest < 0 ? (S.chest_on ?? (d > 0 ? -1 : 0)) : chest) + d) % n + n) % n; drawChest(); };
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("chestpick").onchange = ev => { chest = +ev.target.value; drawChest(); };
+$("sendchest").onclick = () => { if (chest < 0) chest = S.chest_on ?? 0; api("chest", {i:chest}); };
+$("chestnone").onclick = () => api("none", {player:3});
+/* ---------- pop-ups ---------- */
+const dlg = $("dlg");
+dlg.onclose = () => { if (dlg.open) return; clearInterval(dlgReal); dlgReal = null; if ($("figbox") && S.fig.state !== "busy") api("figcancel"); dlg.replaceChildren(); };
+dlg.onclick = ev => { if (ev.target === dlg && !figBusy()) dlg.close(); };
+dlg.oncancel = ev => { if (figBusy()) ev.preventDefault(); };          // Esc while it writes: no
+const figBusy = () => $("figbox") && S.fig.state === "busy";
+function popup(title, ...kids) {
+  const h = el("h2", "", title); dlg.replaceChildren(h, ...kids); if (!dlg.open) dlg.showModal();
+}
+const end = (...b) => { const d = el("div", "end"); d.append(...b); return d; };
+const list = (tag, ...t) => { const l = el(tag); t.forEach(x => l.append(el("li", "", x))); return l; };
+function ask(title, text, yes, fn) { popup(title, el("div", "", text), end(btn("Cancel", () => dlg.close()), btn(yes, () => { dlg.close(); fn(); }, "main"))); }
+function drawReal() {
+  const box = $("realbox"); if (!box) return; box.replaceChildren();
+  const figs = S.real.filter(r => !r.chest).sort((a, b) => b.here - a.here);
+  if (!figs.length) box.append(el("div", "note", S.online === false ? "PS4 is off" : S.real_seen === false ? "Waiting for the game. Start it and wait till it says Portal is awake" : "Waiting for a figure... If yours is already on there lift it and put it back"));
+  for (const r of figs) {
+    const f = el("div", "fig"), d = el("div"), b = btn(r.copied ? "Update my copy" : "Copy", () => api("copy", {path:r.path}), "main");
+    b.disabled = !!r.problem || S.busy && !S.real.length;
+    d.append(el("b", "", r.name), el("span", "", r.problem ? `Not ready: ${r.problem}. Lift it and put it back` : (r.here ? "On the portal, ready to copy" : "Lifted, ready to copy") + (r.copied ? " (you already have a copy)" : "")));
+    f.append(d, b); box.append(f);
+  }
+}
+$("copyfig").onclick = () => {
+  const box = el("div"); box.id = "realbox";
+  popup("Copy my figure", list("ol", "Start the game and wait till it says Portal is awake at the bottom", "Put your real figure on the real portal and wait till it shows up in game", "Hit Copy here"),
+    box, el("div", "note", "The copy levels up by itself, your real one doesnt change. Take the real one off before you use the copy"), end(btn("Done", () => dlg.close())));
+  drawReal(); api("real"); clearInterval(dlgReal); dlgReal = setInterval(() => { if (!S.busy) api("real"); }, 2500);
+};
+/* save to figure */
+const prog = i => i ? `Level ${i.level}, ${i.gold} gold` : "Cant be read";
+function drawFig() {
+  const box = $("figbox"); if (!box) return; box.replaceChildren();
+  const f = S.fig, close = btn("Close", () => dlg.close());
+  if (f.state === "busy") {
+    const p = el("progress"); if (f.of && f.done) { p.max = f.of; p.value = f.done; } box.append(el("b", "", f.text), p); return;
+  }
+  if (f.state === "ready") {
+    box.append(el("b", "", f.name), el("div", "note", "On the figure now: " + prog(f.now)));
+    for (const r of f.rows) {
+      const c = el("div", "fig"), d = el("div"), b = btn("Save to figure", () => api("figwrite", {path:r.path}), "main");
+      b.disabled = !!r.problem || r.same; d.append(el("b", "", r.name), el("span", "", prog(r.info)));
+      if (r.problem) d.append(el("span", "", "Cant use it: " + r.problem)); else if (r.same) d.append(el("span", "", "Figure already has this"));
+      else if (r.less) d.append(el("span", "bad", "Careful, the figure has more XP than this save"));
+      c.append(d, b); box.append(c);
+    }
+    box.append(end(btn("Cancel", () => dlg.close()))); return;
+  }
+  if (f.state === "done" || f.state === "error") box.append(el("div", "note " + (f.state === "done" ? "ok" : "warn"), f.text));
+  box.append(end(close, btn(f.state === "none" ? "Check my figure" : "Check a figure", () => api("figcheck"), "main")));
+}
+$("savefig").onclick = () => {
+  const box = el("div"); box.id = "figbox";
+  popup("Save to figure", list("ol", "Take the copy off Player 1 and 2 in the app", "Put only that 1 real figure on the real portal and wait till it shows up in game", "Hit Check my figure then pick the save"),
+    el("div", "note", "The game thinks you lifted the figure for a few secs, thats normal. The old save from the figure stays on this PC"), box);
+  S.fig = {state:"none"}; drawFig();
+};
+$("backup").onclick = () => popup("Back up saves", el("div", "", "Copies every save from the PS4 to this PC in a folder with todays date. Nothing on the PS4 changes"),
+  end(btn("Open backup folder", () => api("folder")), btn("Back up now", () => { dlg.close(); api("backup"); }, "main")));
+$("help").onclick = () => popup("How it works", list("ul",
+  "Click someone then hit the colored button for player 1 or 2. Double click = player 1",
+  "Start the game first, once it says Portal is awake at the bottom youre good",
+  "No portal? Its fine the plugin fakes one. If you wanna use your real one plug it in and restart the game",
+  "No save = just testing, starts over every time. Hit Create save if you wanna keep them",
+  "Swappers: colored button does both halves, use Top and Bottom if you wanna mix 2",
+  "Customs: pick a blank crystal, make them in game then hit Create save. 1 crystal = 1 character",
+  "Real figures: Copy my figure makes a save of it, Save to figure puts the progress back on it. Need the real portal for both",
+  "Chests: only 1 at a time, and once you open one it stays empty",
+  "Got your own dumps? Throw them in the figures folder (.dump or .bin) and reopen the app",
+  "Wait a few secs before swapping someone so the game can save"), end(btn("Ok", () => dlg.close(), "main")));
+$("refresh").onclick = () => api("load");
+/* ---------- news from the app ---------- */
+let lastMsg = -1, msgTimer = 0;
+/* bottom line: only how the portal in the game is doing (the PS4 itself is the label at the top); answers to clicks pop up above it */
+const toast = (text, kind) => { clearTimeout(msgTimer); const t = $("toast"); if (text) t.textContent = text; t.className = (text ? "on " : "") + (kind || "ok"); if (text) msgTimer = setTimeout(() => t.classList.remove("on"), kind === "ok" ? 4000 : 9000); };
+function update(s) {
+  S = s; Link.update(s.link, s.online); document.body.classList.toggle("busy", s.busy);
+  $("msg").textContent = s.game ? "Portal is awake" : "Portal is sleeping...";
+  if (s.msg.n !== lastMsg) { lastMsg = s.msg.n; toast(s.msg.text, s.msg.kind); }
+  drawGroups(); drawList(); drawSide(); drawReal(); drawFig();
+}
+$("game").append(new Option("All games", ""), ...C.games.map(g => new Option(g, g))); $("game").onchange = ev => { game = ev.target.value; drawList(true); };
+C.chests.forEach((n, i) => $("chestpick").append(new Option(`${i + 1}. ${n}`, i)));
+drawGroups(); drawList(); drawSide(); $("q").focus();
+let lost = 0; const es = new EventSource("/events?t=" + encodeURIComponent(B.token));
+es.onmessage = ev => { lost = 0; $("gone").style.display = "none"; update(JSON.parse(ev.data)); };
+es.onerror = () => { if (++lost > 3 || es.readyState === 2) $("gone").style.display = "grid"; };
+addEventListener("pagehide", () => navigator.sendBeacon("/api/bye", JSON.stringify({token:B.token})));
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/* "Connect to your PS4" screen, the same in all three apps (colors come from the page) */
+#link{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:8}
+#link.on{display:grid}
+#link form{width:min(430px,92vw);padding:22px 24px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 50px #0007;display:grid;gap:12px}
+#link h2{margin:0;font-size:19px}
+#link p{margin:0;font-size:13px;color:var(--soft)}
+#link .f{display:grid;grid-template-columns:1fr 110px;gap:10px}
+#link label{font-size:12.5px;font-weight:600;color:var(--soft);display:grid;gap:4px}
+#link label input:not([type=checkbox]){border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--text);font-size:15px;min-width:0;width:100%}
+#link .a{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13.5px;cursor:pointer}
+#link .a input{width:17px;height:17px;accent-color:var(--duck)}
+#link .s{min-height:20px;font-size:13px;font-weight:600;color:var(--soft)}
+#link .s.warn{color:var(--warn)}
+#link .h{display:flex;flex-wrap:wrap;gap:8px}
+#link .h:empty{display:none}
+#link .b{display:flex;gap:8px;justify-content:flex-end}
+#link .b button:first-child{margin-right:auto}
+#link .go{width:auto;font-size:inherit;border-radius:10px;padding:7px 16px;background:var(--duck);border-color:var(--duck2);color:#3a2b00}
+#conn{cursor:pointer}
+#conn:hover{border-color:var(--duck2)}
