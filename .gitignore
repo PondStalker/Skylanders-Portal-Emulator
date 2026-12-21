@@ -1,6 +1,7 @@
 settings.ini
 settings.ini.tmp
 last_saves.json
+data/
 __pycache__/
 backups/
 source/*/build/
