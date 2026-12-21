@@ -11,7 +11,6 @@ const Theme = (() => {
     };
     css.onerror = () => css.remove();
     old.after(css); now = id; mark();
-    document.querySelector('link[rel="icon"]').href = `/${id}.svg`;
   }
   const tell = (name, a) => { line = line.then(() => send(name, a)); };      // one after the other, so the last click is the one that gets saved
   const mark = () => menu.querySelectorAll("button").forEach(b => { const on = b.dataset.id === now; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
