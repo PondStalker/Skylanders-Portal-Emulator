@@ -340,7 +340,7 @@ static void job_end(void) {            // show the figure to the game again
 }
 static void job_error(const char *msg) {
     logw("save to figure: %s (state %d, block %d of %d)", msg, J.st, J.pos, J.wn);
-    if (J.st == J_WRITE || J.st == J_CHECK) notify("Skylog: not finished, the figure keeps a good save. Try again");
+    if (J.st == J_WRITE || J.st == J_CHECK) notify("Skylanders: Didnt finish but your figure still has a good save. Try again");
     if (J.st) job_end();
     job_say("error", 0, 0, msg);
 }
@@ -378,7 +378,7 @@ static void job_start(const char *what, uint64_t now) {
         if (!job_load()) { job_error("the list of blocks isn't right"); return; }
         J.pos = J.verify = J.tries = J.fail = J.wait = J.other = 0; J.act = now;
         logw("save to figure: writing %d blocks", J.wn);
-        notify("Skylog: saving to the figure, don't lift it");
+        notify("Skylanders: Saving to your figure, dont lift it");
         JSET(J_WHO);
     } else {
         if (J.st) { logw("save to figure: stopped by the app"); job_end(); }
@@ -437,7 +437,7 @@ static void job_step(uint64_t now) {   // worker, every 0.2 s
     case J_DONE:
         if (put_file("/data/skylog/figread.bin", J.img, 1024)) {
             logw("save to figure: done, %d blocks written and checked", J.wn);
-            notify("Skylog: saved to the figure");
+            notify("Skylanders: Saved to your figure");
             job_end();
             job_say("done", J.wn, J.wn, "");
         } else job_error("can't write figread.bin");
@@ -630,7 +630,7 @@ static void portal_step(uint64_t now) {
             logw("%s: taking off %s%s", SL[k], f->name, held ? " (waits for player 1)" : "");
             // popup for players only, and not again for the bottom half when the top comes off too
             int with_top = k >= BOTTOM && g_v[k - BOTTOM].state == 2 && g_v[k - BOTTOM].off_at == now;
-            if (k != ITEM && !with_top && !held) { snprintf(m, sizeof m, "Skylog: P%d %s taken off", k % BOTTOM + 1, f->name); notify(m); }
+            if (k != ITEM && !with_top && !held) { snprintf(m, sizeof m, "Skylanders: P%d %s taken off", k % BOTTOM + 1, f->name); notify(m); }
         }
         if (f->state == 2 && now - f->off_at > OFFWAIT(k)) f->state = 0;
     }
@@ -651,7 +651,7 @@ static void portal_step(uint64_t now) {
     }
     // 4) put on what is wanted
 #define READY(k) (!g_v[k].state && !g_v[k].dirty && !(g_v[k].off_at > 1 && now - g_v[k].off_at < OFFWAIT(k)))
-    if (g_want[ITEM][0] && READY(ITEM) && place(ITEM)) { snprintf(m, sizeof m, "Skylog: Item = %s", g_v[ITEM].name); notify(m); }
+    if (g_want[ITEM][0] && READY(ITEM) && place(ITEM)) { snprintf(m, sizeof m, "Skylanders: Item = %s", g_v[ITEM].name); notify(m); }
     // players: player 1 first; both halves of a Swapper go on together; player 2 waits 1 s after player 1
     for (int p = 0; p < 2; p++) {
         int waiting = 0, put = 0;
@@ -663,7 +663,7 @@ static void portal_step(uint64_t now) {
         if (p == 1 && !p1_on(0)) {                                // never without player 1
             static int told;
             int wants = g_want[1][0] || g_want[1 + BOTTOM][0], off = g_v[1].state != 1 && g_v[1 + BOTTOM].state != 1;
-            if (wants && off && !told) { logw("P2 waits for player 1"); notify("Skylog: P2 waits until P1 is on"); }
+            if (wants && off && !told) { logw("P2 waits for player 1"); notify("Skylanders: Player 2 waits till player 1 is on"); }
             told = wants && off;
             break;
         }
@@ -671,7 +671,7 @@ static void portal_step(uint64_t now) {
         if (put) {
             g_player_on[p] = now;
             int top = g_v[p].state == 1, bot = g_v[p + BOTTOM].state == 1;
-            snprintf(m, sizeof m, "Skylog: P%d = %s%s%s", p + 1, top ? g_v[p].name : "", top && bot ? " + " : "",
+            snprintf(m, sizeof m, "Skylanders: P%d = %s%s%s", p + 1, top ? g_v[p].name : "", top && bot ? " + " : "",
                      bot ? g_v[p + BOTTOM].name : "");
             notify(m);
         }
@@ -1253,7 +1253,7 @@ static void watch_game(uint64_t now) {   // first 10 minutes: how far the game g
     if (!o) return;
     int st = *(volatile int *)(o + 0x50), on = o[0x99], small = st >= 0xc ? 0xc : st;   // 0xc and up = running
     if (small != last) { last = small; logw("game: portal state %d, active %d, type %d, index %d", st, on, *(volatile int *)(o + 0x3c), game_portal_index()); }
-    if (st >= 0xc && on) { done = 1; logw("game: pretend portal accepted"); notify("Skylog: pretend portal ready"); }
+    if (st >= 0xc && on) { done = 1; logw("game: pretend portal accepted"); notify("Skylanders: Fake Portal Connected"); }
 }
 
 // ---------- when to start ----------
@@ -1314,7 +1314,7 @@ static void *worker(void *arg) {
     // 1) wait until the game's portal code runs and it's clear whether there is a real portal (see start_rule)
     int careful = start_careful(), what, pretend;
     while (!(what = start_rule(sceKernelGetProcessTime(), careful))) {
-        if (sceKernelGetProcessTime() - g_t0 > 600000000ULL) { logw("worker: game never looked for a portal in 10 min: giving up"); notify("Skylog: no portal use seen, not recording"); return 0; }
+        if (sceKernelGetProcessTime() - g_t0 > 600000000ULL) { logw("worker: game never looked for a portal in 10 min: giving up"); notify("Skylanders: The game never used the portal, plugin is off"); return 0; }
         sceKernelUsleep(250000);
     }
     pretend = what == 2;
@@ -1335,19 +1335,19 @@ static void *worker(void *arg) {
         }
     }
     if (pretend) {
-        if (usbd < 0) { logw("pretend: libSceUsbd not found"); notify("Skylog: can't make the pretend portal (see log)"); return 0; }
+        if (usbd < 0) { logw("pretend: libSceUsbd not found"); notify("Skylanders: Couldnt start the fake portal, check the log"); return 0; }
         fake_init();
         choose_portal_id();
         start_changing(careful);
         if (!fake_install(usbd)) {
             mark_write(0);
-            notify("Skylog: can't make the pretend portal (see log)");
+            notify("Skylanders: Couldnt start the fake portal, check the log");
             return 0;
         }
         logw("pretend portal: all %d calls taken over, plugging it in", NFAKE);
         g_fake = 1;
         g_mode = 2;
-        notify("Skylog: no real portal, using the pretend one");
+        notify("Skylanders: No real portal found");
         g_rdirty = 1;
         for (;;) {
             uint64_t now = sceKernelGetProcessTime();
@@ -1385,9 +1385,7 @@ static void *worker(void *arg) {
         if (s >= 14) hexs(hx, (const uint8_t *)g_orig[i], 32);
         logw("hook %-29s %s (%d)  stub: %s", g_hk[i].name, s >= 14 ? "ON" : "skipped", s, hx);
     }
-    char msg[96];
-    snprintf(msg, sizeof msg, "Skylog: recording the portal (%d/%d hooks)", ok, NHOOKS);
-    notify(msg);
+    notify(ok < NHOOKS ? "Skylanders: Couldnt start, check the log" : "Skylanders: App is Connected");
     logw("worker: done, %d/%d hooks", ok, NHOOKS);
     if (ok < NHOOKS) { mark_write(0); logw("virtual figures: not all hooks on, staying off"); return 0; }
     g_rdirty = 1;   // start with an empty real.bin
