@@ -30,11 +30,11 @@ import skydecode  # noqa: E402
 from link import Say  # noqa: E402
 
 ROOT = link.MINE or next((d for d in (os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))) if os.path.isdir(os.path.join(d, "figures"))), os.path.dirname(HERE))   # the .exe: figures and backups next to it. source/app: two up
-INI = os.path.join(link.MINE or HERE, "settings.ini")
+INI = os.path.join(link.store(HERE), "settings.ini")
 FIGURES = os.path.join(ROOT, "figures")        # the figure files
 UI = os.path.join(HERE, "ui")
 BACKUPS = os.path.join(ROOT, "backups")
-LAST = os.path.join(link.MINE or HERE, "last_saves.json")     # how the saves looked last time, to show while the PS4 is off
+LAST = os.path.join(link.store(HERE), "last_saves.json")     # how the saves looked last time, to show while the PS4 is off
 FIGS = "/data/skylog/figs"
 PLUGIN = (2, 82)                  # the plugin in this zip: an older one on the PS4 gets a message
 PORTAL = "/data/skylog/portal.txt"

@@ -25,6 +25,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 import webbrowser
 
 HOME = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
@@ -32,7 +33,43 @@ NEAR = HOME + [ipaddress.ip_network(n) for n in ("169.254.0.0/16", "127.0.0.0/8"
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
 MOST = 256 * 1024                     # normal files here are a few KB at most
 FROZEN = getattr(sys, "frozen", False)                       # running as the .exe
-MINE = os.path.dirname(sys.executable) if FROZEN else None   # the .exe: settings, saves and backups go next to it
+MINE = os.path.dirname(sys.executable) if FROZEN else None   # the folder the .exe is in
+try:
+    from pages import FILES                                  # the .exe has the page, the looks and the lists inside it: {name: bytes}
+except ImportError:
+    FILES = {}
+
+
+def part(folder, name):
+    """A file that belongs to the app itself (None = there is none): out of the .exe, or from the folder of the code."""
+    if FILES:
+        return FILES.get(name)
+    try:
+        with open(os.path.join(folder, name), "rb") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def store(here):
+    """Where the app keeps what it writes itself. The .exe: "data" next to it, for the settings, the window's data (like a browser profile)
+    and temp files, so nothing ends up anywhere else on the PC. Only if Windows doesn't let it write there (like in Program Files) it takes
+    the user's AppData folder."""
+    if not MINE:
+        return here
+    for d in (os.path.join(MINE, "data"), os.path.join(os.environ.get("LOCALAPPDATA") or MINE, "PondStalker", os.path.basename(MINE))):
+        try:
+            t = os.path.join(d, "temp")
+            os.makedirs(t, exist_ok=True)
+            p = os.path.join(t, "test")
+            with open(p, "w"):
+                pass
+            os.remove(p)
+        except OSError:
+            continue
+        os.environ["TEMP"] = os.environ["TMP"] = t       # only for this app and its window
+        break
+    return d
 TITLES = {"skyportal": "Skylanders Portal", "legopad": "LEGO Toy Pad", "infpad": "Infinity Base"}
 SHOWN = {"ready": threading.Event()}                         # the .exe's own window: set up by start(), shown by run()
 
@@ -205,9 +242,8 @@ class Link:
         except Say:
             pass
         try:
-            with open(os.path.join(UI, "themes.json"), encoding="utf-8") as f:
-                self.themes = json.load(f)        # the looks: [{id, name}], the first one is the normal one
-        except (OSError, ValueError):
+            self.themes = json.loads(part(os.path.dirname(UI), "ui/themes.json") or b"[]")        # the looks: [{id, name}], the first one is the normal one
+        except ValueError:
             self.themes = []
         self.theme, self.light = "", False
         self.wear(self.cfg.get("look", "theme", fallback="")) or self.wear(self.themes[0]["id"] if self.themes else "")
@@ -382,11 +418,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.events() if query[:2] == "t=" and self.right(query[2:]) else self.refuse(403)
         theme, light = self.server.core.link.theme, self.server.core.link.light
         name = {"/": "index.html", "/theme.css": theme + ".css", "/icon.svg": theme + ".svg"}.get(path, path[1:])      # the look in use
-        full = os.path.join(self.server.ui, name)
-        if not re.fullmatch(r"[a-z\-]+\.(html|svg|js|css)", name) or not os.path.isfile(full):
+        body = part(os.path.dirname(self.server.ui), "ui/" + name) if re.fullmatch(r"[a-z\-]+\.(html|svg|js|css)", name) else None
+        if body is None:
             return self.answer(404)
-        with open(full, "rb") as f:
-            body = f.read()
         more = ()
         if name == "index.html":
             if query[:2] != "k=" or not self.right(query[2:], self.server.key):
@@ -457,6 +491,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 srv.last_seen = time.time()
 
 
+def window_kit():
+    """Gets pywebview (the window) ready for the .exe, which only has the pieces it really needs."""
+    try:
+        import ssl  # noqa: F401
+    except ImportError:                   # left out: nothing here uses https, pywebview only wants the name to be there
+        sys.modules["ssl"] = types.ModuleType("ssl")
+    import webview
+    from webview import util
+    webview.settings["ALLOW_FILE_URLS"] = False   # no file:// pages that can read other files on this PC
+    scripts = {n: b.decode("utf-8") for n, b in FILES.items() if n.startswith("webview/")}
+    if scripts:                           # its scripts are inside the .exe, its .dll files are together in one folder
+        lib = os.path.join(os.path.dirname(util.__file__), "lib")
+        util.get_js_dir, util.glob, util.open = (lambda: ""), (lambda *_, **__: list(scripts)), (lambda n: io.StringIO(scripts[n]))
+        util.interop_dll_path = lambda n: lib if n.startswith("win-") else os.path.join(lib, n)
+    return webview
+
+
 def own_window(url, size, title):
     """The .exe's own window (Edge's engine inside, no tabs, no address bar)."""
     import webview
@@ -470,8 +521,8 @@ def run(main, argv):
         sys.stdout = sys.stderr = open(os.devnull, "w")
     if not FROZEN:
         return main(argv)
-    import webview
-    webview.settings["ALLOW_FILE_URLS"] = False   # no file:// pages that can read other files on this PC
+    data = store(MINE)
+    webview = window_kit()
     done = threading.Event()
 
     def app():
@@ -490,7 +541,6 @@ def run(main, argv):
     if not done.is_set() and webview.windows:
         srv = SHOWN["srv"]
         try:
-            data = os.path.join(os.environ.get("LOCALAPPDATA") or MINE, "PondStalker", TITLES.get(SHOWN.get("name"), "app"))   # the window's own data (the last group picked), like a browser profile
             webview.start(gui="edgechromium", private_mode=False, storage_path=data)
         except Exception:                 # no Edge engine on this PC: a browser window instead
             srv.show = lambda: open_window(SHOWN["url"], SHOWN["size"])
