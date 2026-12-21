@@ -317,7 +317,7 @@ class PS4:
         with open(e["path"], "rb") as src:
             data = src.read()
         if len(data) != 1024:
-            raise RuntimeError("%s isnt a 1024 byte dump" % e["name"])
+            raise RuntimeError("%s isnt a real Skylanders dump (has to be 1024 bytes)" % e["name"])
         return data
 
     def game_running(self, f):
@@ -343,7 +343,7 @@ class PS4:
         text = ("\n".join(lines) + "\nend\n").encode("utf-8")
         f.storbinary("STOR " + PORTAL, io.BytesIO(text))
         if self.read(f, PORTAL) != text:
-            raise RuntimeError("portal.txt read back different")
+            raise RuntimeError("the PS4 didnt save it right")
 
     def put_away(self, f, path):
         """Moves a save into figs/removed (nothing is deleted)."""
@@ -738,7 +738,7 @@ class Core:
                 k = next((k for k, v in self.slots.items() if v and v["test"] and v["entry"] is x), None)
                 data = self.ps4.read(f, self.slots[k]["path"]) if k else self.ps4.blank(x)
                 if len(data) != 1024:
-                    raise RuntimeError("the test file is %d bytes" % len(data))
+                    raise RuntimeError("the test file came back broken")
                 f.storbinary("STOR " + x["ps4"], io.BytesIO(data))
                 if k:
                     new[k] = {"path": x["ps4"], "entry": x, "test": False}
@@ -803,7 +803,7 @@ class Core:
                 self.ps4.put_away(f, path)
             f.storbinary("STOR " + path, io.BytesIO(r["data"]))
             if self.ps4.read(f, path) != r["data"]:
-                raise RuntimeError("the copy read back different")
+                raise RuntimeError("the copy didnt save right on the PS4")
             self.set_saves(self.ps4.list_saves(f))
             self.read_infos(f, [path])
         self.say("Copied your %s%s. Its in My figures" % (r["name"], " (the old copy went to 'removed')" if old else ""))
