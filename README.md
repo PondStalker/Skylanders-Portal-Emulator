@@ -1,7 +1,7 @@
-# Skylanders Portal
+# Skylanders Portal Emulator
 by PondStalker
 
-Put any Skylander into Skylanders Imaginators on a PS4 straight from your PC. Works with your real portal or no portal at all.
+Put any Skylander into Skylanders Imaginators on a PS4 straight from your PC. Works with your real portal or no portal at all. Only works on PS4 with GoldHEN for now.
 
 Only get it from github.com/PondStalker, the release page has fingerprints if you wanna check your download.
 
