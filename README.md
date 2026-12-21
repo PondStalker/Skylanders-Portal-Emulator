@@ -21,7 +21,7 @@ Only get it from github.com/PondStalker, the release page has fingerprints if yo
 ```
 
 4. Make sure plugins are on in the GoldHEN settings
-5. Open `Skylanders Portal.exe` and hit Find my PS4, or type in its IP (Settings > Network > View Connection Status) and port 2121. Keep the exe in the same folder as `figures`
+5. Unzip everything first, then open `Skylanders Portal.exe` and hit Find my PS4, or type in its IP (Settings > Network > View Connection Status) and port 2121. Keep the exe in the same folder as `parts` and `figures`
 6. Start the game, once it says Portal is awake you're good
 
 ## Wanna use your real portal?
@@ -58,6 +58,6 @@ Check the game version, the plugins.ini lines and that plugins are on in GoldHEN
 Take those 2 lines out of plugins.ini. Your saves stay on the PS4 in `/data/skylog` till you delete them.
 
 ## Don't trust the exe?
-`source` has all the code. Run `source/app/skyportal.py` with Python, or build the exe yourself with `pip install pyinstaller pywebview` then `pyinstaller --onefile --windowed --add-data "ui;ui" skyportal.py`.
+All the code is in `source` on the GitHub page. Run `source/app/skyportal.py` with Python, or build the exe yourself with `pip install pyinstaller pywebview` then `pyinstaller --windowed --add-data "ui;ui" skyportal.py`.
 
 No game files in here, the figure files are from the skylandersNFC packs. Not made by or connected to Activision or Sony.
