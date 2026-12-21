@@ -374,7 +374,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version, sys_version = "window", ""
     timeout = 30                      # a caller that says nothing doesn't keep us waiting
-    TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
+    TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".ico": "image/x-icon",
              ".css": "text/css; charset=utf-8"}
 
     def log_message(self, *_):
@@ -417,8 +417,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/events":
             return self.events() if query[:2] == "t=" and self.right(query[2:]) else self.refuse(403)
         theme, light = self.server.core.link.theme, self.server.core.link.light
-        name = {"/": "index.html", "/theme.css": theme + ".css", "/icon.svg": theme + ".svg"}.get(path, path[1:])      # the look in use
-        body = part(os.path.dirname(self.server.ui), "ui/" + name) if re.fullmatch(r"[a-z\-]+\.(html|svg|js|css)", name) else None
+        name = {"/": "index.html", "/theme.css": theme + ".css"}.get(path, path[1:])      # the look in use
+        body = part(os.path.dirname(self.server.ui), "ui/" + name) if re.fullmatch(r"[a-z\-]+\.(html|ico|js|css)", name) else None
         if body is None:
             return self.answer(404)
         more = ()
