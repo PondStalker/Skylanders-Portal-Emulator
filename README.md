@@ -9,7 +9,7 @@ Put any Skylander into Skylanders Imaginators on a PS4 straight from your PC. Wo
 
 ## What do I need?
 - A jailbroken PS4 with GoldHEN
-- Skylanders Imaginators **CUSA05158 version 01.00**, other regions or versions won't work
+- Skylanders Imaginators **CUSA05158 (EUR) version 01.00**, other regions or versions won't work
 - A Windows 10 or 11 PC on the same network
 
 ## How do I set it up?
